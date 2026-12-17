@@ -87,6 +87,17 @@
     return early ? season(year - 1) : data;
   }
 
+  // American odds to the chance they imply: -150 means 150 to win 100 (60%), +130 means 100 to win 130 (43%).
+  const implied = (s) => { const n = Number(String(s).replace('+', '')); return !Number.isFinite(n) || n === 0 ? null : n < 0 ? -n / (-n + 100) : 100 / (n + 100); };
+  // The book's moneyline for both teams, with its built-in margin taken out so the two add up to 100%.
+  function line(c) {
+    const o = (c.odds || []).find((x) => x.moneyline), ml = o && o.moneyline;
+    if (!ml || !ml.home || !ml.away) return null;
+    const pick = (s) => (s.close && s.close.odds) || (s.open && s.open.odds), hm = pick(ml.home), am = pick(ml.away), h = implied(hm), a = implied(am);
+    if (h === null || a === null) return null;
+    return { book: (o.provider && (o.provider.displayName || o.provider.name)) || 'Sportsbook', home: h / (h + a), away: a / (h + a), homeLine: String(hm), awayLine: String(am) };
+  }
+
   async function games() {
     const board = await getJson(SCORES);
     return board.events.map((ev) => {
@@ -95,7 +106,7 @@
         home: Number(at('home').team.id), away: Number(at('away').team.id),
         homePts: at('home').score, awayPts: at('away').score,
         neutral: Boolean(c.neutralSite), date: ev.date,
-        state: c.status.type.state, detail: c.status.type.shortDetail,
+        state: c.status.type.state, detail: c.status.type.shortDetail, odds: line(c),
       };
     });
   }

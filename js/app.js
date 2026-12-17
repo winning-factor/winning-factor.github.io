@@ -472,19 +472,47 @@
   $('neutral').addEventListener('change', drawVersus);
   $('useOut').addEventListener('change', () => { drawVersus(); drawSlate(); });
 
+  // Today's games, each with both teams' chances. Started and finished games keep the odds from before
+  // tip-off (the ratings barely move in one game), and finished ones say whether the pick was right.
   function drawSlate() {
     const box = $('slate'), list = (S.slate || []).filter((g) => teamBy(g.home) && teamBy(g.away));
-    if (!list.length) { box.innerHTML = `<p class="note">${S.slate ? 'No games on the schedule right now.' : 'The schedule loads from the live feed, which isn\'t reachable here. You can still compare any two teams.'}</p>`; return; }
+    if (!list.length) {
+      $('slateTitle').textContent = 'Games today'; $('slateSum').textContent = '';
+      box.innerHTML = `<p class="note">${S.slate ? 'No NBA games today. Check back tomorrow, or compare any two teams below.' : 'Today\'s schedule loads from ESPN\'s live feed, which isn\'t reachable right now. You can still compare any two teams below.'}</p>`;
+      return;
+    }
     const day = new Date(list[0].date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-    $('slateTitle').textContent = `Games on ${day}`;
+    $('slateTitle').textContent = `Games today, ${day}`;
+    let done = 0, right = 0;
     box.innerHTML = list.map((g, i) => {
-      const h = teamBy(g.home), a = teamBy(g.away), p = Math.round(100 * chance(h, a, g.neutral)), fav = p >= 50 ? h : a;
-      const when = g.state === 'pre' ? new Date(g.date).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : `${g.detail}, ${g.awayPts}-${g.homePts}`;
-      return `<button type="button" class="game" data-i="${i}"><strong>${esc(nameOf(a.id).short)} ${g.neutral ? 'vs.' : 'at'} ${esc(nameOf(h.id).short)}</strong><span>${esc(nameOf(fav.id).short)} ${Math.max(p, 100 - p)}% to win. ${esc(when)}${g.neutral ? ', neutral floor' : ''}</span></button>`;
+      const h = teamBy(g.home), a = teamBy(g.away), p = Math.round(100 * chance(h, a, g.neutral)), q = 100 - p;
+      const started = g.state !== 'pre', final = g.state === 'post', hp = Number(g.homePts), ap = Number(g.awayPts);
+      const when = !started ? new Date(g.date).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : g.detail;
+      let verdict = '';
+      if (final && hp !== ap) {
+        const picked = p >= 50 ? h : a, won = hp > ap ? h : a; done++; if (picked === won) right++;
+        verdict = `<p class="verdict ${picked === won ? 'hit' : 'miss'}">${picked === won ? 'Picked right' : 'Upset'}: the model favored the ${esc(nameOf(picked.id).short)}.</p>`;
+      }
+      // Green: the model gives this team a better chance than the sportsbook does. Red: a worse one.
+      const book = g.odds, side = (t, pct, pts, fav, mkt, ml) => {
+        const m = mkt === undefined ? null : Math.round(100 * mkt), d = m === null ? 0 : pct - m, tone = d > 0 ? 'above' : d < 0 ? 'below' : '';
+        return `<div class="team${fav ? ' fav' : ''}"><span>${esc(nameOf(t.id).name)}</span>${started ? `<b class="pts">${esc(String(pts))}</b>` : ''}${m !== null ? `<em class="mkt" title="${esc(book.book)} moneyline ${esc(ml)}">${m}%</em>` : ''}<strong class="${tone}">${pct}%${tone ? `<small>${d > 0 ? '&#9650; +' : '&#9660; '}${d}</small>` : ''}</strong></div>`;
+      };
+      const outs = $('useOut').checked && S.injuries ? [a, h].map((t) => rosterOf(t.id).filter(isOut).sort((x, y) => y.wf - x.wf).slice(0, 2).map((x) => esc(x.name))).flat() : [];
+      return `<article class="card"><p class="when">${started && !final ? '<i class="live"></i>' : ''}${esc(when)}${g.neutral ? ', neutral floor' : ''}</p>
+        ${book ? `<div class="heads" aria-hidden="true"><span></span><em>${esc(book.book)}</em><strong>Model</strong></div>` : ''}
+        ${side(a, q, g.awayPts, q > p, book ? book.away : undefined, book && book.awayLine)}${side(h, p, g.homePts, p > q, book ? book.home : undefined, book && book.homeLine)}
+        <div class="split" style="--a:${q};--b:${p}" aria-hidden="true"><i></i><i></i></div>
+        ${verdict}<p class="note">${outs.length ? `Out: ${outs.join(', ')}.` : S.injuries && $('useOut').checked ? 'No key players listed as out.' : 'Assumes everyone plays.'}</p>
+        <button type="button" data-i="${i}">Why? Compare the teams</button></article>`;
     }).join('');
+    const lines = list.some((g) => g.odds);
+    $('oddsNote').hidden = !lines;
+    $('slateSum').textContent = done ? `The model picked ${right} of ${done} finished game${done > 1 ? 's' : ''} today correctly. Chances are set before tip-off and don't change during a game.` : 'Chances are set before tip-off and don\'t change during a game.';
     box.onclick = (e) => {
-      const b = e.target.closest('.game'); if (!b) return;
+      const b = e.target.closest('button[data-i]'); if (!b) return;
       const g = list[b.dataset.i]; S.home = g.home; S.away = g.away; S.paired = true; $('neutral').checked = g.neutral; drawVersus();
+      $('matchups').scrollIntoView();
     };
   }
 
@@ -611,9 +639,25 @@
   use({ ...WF_SNAPSHOT, live: false });
   drawModel();
   if (shared) window.addEventListener('load', () => $('beat').scrollIntoView({ behavior: 'instant' }));
-  refresh();
+  // While games are on (or about to start), check the scoreboard every 30 seconds. When a game
+  // ends, fetch the stats right away, then again a few times, because ESPN's season totals can
+  // lag the final score by a few minutes.
+  const FAST = 30 * 1000, AFTER = [0, 60, 180, 420].map((s) => s * 1000);
+  let ended = new Set(), soon = [];
+  const busy = () => (S.slate || []).some((g) => g.state === 'in' || (g.state === 'post' && !ended.has(`${g.home}-${g.away}`)) || (g.state === 'pre' && new Date(g.date) - Date.now() < 15 * 60 * 1000));
+  async function scores() {
+    if (document.hidden || checking || !busy()) return;
+    let next; try { next = await WF_LIVE.games(); } catch { return; }
+    const fresh = next.filter((g) => g.state === 'post' && !ended.has(`${g.home}-${g.away}`));
+    if (JSON.stringify(next) !== JSON.stringify(S.slate)) { S.slate = next; drawSlate(); }
+    if (fresh.length) { soon.forEach(clearTimeout); soon = AFTER.map((d) => setTimeout(() => { checked = 0; refresh(); }, d)); }
+    for (const g of next) if (g.state === 'post') ended.add(`${g.home}-${g.away}`);
+  }
+  const noteEnded = () => { for (const g of S.slate || []) if (g.state === 'post') ended.add(`${g.home}-${g.away}`); };
+  refresh().then(noteEnded);
   setInterval(refresh, EVERY);
-  document.addEventListener('visibilitychange', refresh);
+  setInterval(scores, FAST);
+  document.addEventListener('visibilitychange', () => { checked = 0; refresh(); });
 
   let width = innerWidth;
   const onSize = new ResizeObserver(() => { if (innerWidth !== width) { width = innerWidth; drawCourt(); drawCareer(); drawTrend(); drawFit(); } });
