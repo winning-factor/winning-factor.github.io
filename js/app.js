@@ -331,7 +331,7 @@
     $('playerIntro').textContent = `${nameOf(p.team).name} ${ROLE[p.pos] || 'player'}, ranked ${ordinal(p.rank)} of ${S.players.length} players. ` +
       (few ? `Has played ${p.gp} of the team's ${played} games. Winning Factor counts wins over the whole season, so missed games bring it down. ` : '') +
       (p[best] >= 0.5 ? `Biggest strength: ${best} (${signed(p[best])} wins). ` : '') + (p[worst] <= -0.5 ? `Biggest weakness: ${worst} (${signed(p[worst])}). ` : '') +
-      (i ? (isOut(p) ? `ESPN lists ${p.name} as ${i.status === 'Out' ? 'out' : `out (${i.status.toLowerCase()})`}${back ? `, with a return estimated for ${back}` : ''}.` : `ESPN lists ${p.name} as day to day.`) : '');
+      (i ? (isOut(p) ? `${p.name} is listed as ${i.status === 'Out' ? 'out' : `out (${i.status.toLowerCase()})`}${back ? `, with a return estimated for ${back}` : ''}.` : `${p.name} is listed as day to day.`) : '');
     const bar = scaleBars(PARTS.map(([k]) => p[k]));
     $('pParts').innerHTML = PARTS.map(([k, name, stat]) => `<div class="line"><div class="row"><span>${name}<small>${stat(p)}</small></span>${bar(p[k])}<b>${signed(p[k])}</b></div></div>`).join('') + `<p class="line sum"><span>Winning Factor</span><span>${wins(p.wf)}</span></p>
       <p class="note">Playing time is what an average player would add in the same minutes. Every other line is wins above or below that. Scoring counts points beyond what average shooting would get from the same shots.</p>`;
@@ -493,7 +493,7 @@
     const box = $('slate'), list = (S.slate || []).filter((g) => teamBy(g.home) && teamBy(g.away));
     if (!list.length) {
       $('slateTitle').textContent = 'Games today'; $('slateSum').textContent = '';
-      box.innerHTML = `<p class="note">${S.slate ? 'No NBA games today. Check back tomorrow, or compare any two teams below.' : 'Today\'s schedule loads from ESPN\'s live feed, which isn\'t reachable right now. You can still compare any two teams below.'}</p>`;
+      box.innerHTML = `<p class="note">${S.slate ? 'No NBA games today. Check back tomorrow, or compare any two teams below.' : 'Today\'s schedule loads from a live feed, which isn\'t reachable right now. You can still compare any two teams below.'}</p>`;
       return;
     }
     const day = new Date(list[0].date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -537,7 +537,7 @@
   function drawModel() {
     const num = (n) => n.toLocaleString('en-US');
     $('steps').innerHTML = [
-      `<strong>Collect the stats.</strong> ESPN's numbers for ${num(history.length)} team seasons and ${num(pastPlayers.length)} player seasons since ${seasonName(Math.min(...history.map((r) => r.season)))}, plus every game this season.`,
+      `<strong>Collect the stats.</strong> Box scores for ${num(history.length)} team seasons and ${num(pastPlayers.length)} player seasons since ${seasonName(Math.min(...history.map((r) => r.season)))}, plus every game this season.`,
       '<strong>Learn what wins.</strong> The model measures how much shooting, turnovers, rebounding and free throws have moved teams\' win totals.',
       '<strong>Learn which players bring wins.</strong> It finds the player stats that best predict how many games a team wins the next season.',
       '<strong>Split the wins.</strong> Each player gets credit for minutes and stats, so a roster always adds up to its team\'s Winning Factor.',
@@ -558,7 +558,7 @@
     const gap = ahead.factor - ahead.record;
     $('limits').innerHTML = [
       'Some of basketball never reaches the box score, such as guarding the ball or setting screens. The model can\'t tell who did that, so it shares that credit across the team by minutes.',
-      'ESPN gives one season total per player. Someone who was traded is listed with their latest team for the whole season.',
+      'The stats give one season total per player. Someone who was traded is listed with their latest team for the whole season.',
       `Early in a season, a few hot or cold games move the numbers a lot. Matchup odds allow for this by adding ${Math.round(blend)} games of average play to every team.`,
       `The ${pct(test.accuracy, 0)} uses each team's full-season stats, so it knows more than you would before a game. Picking the team with the better record gets ${pct(recordPicks, 0)} of the same games.`,
       `The ${playerModel.miss.toFixed(1)}-win test was told how many minutes each player would go on to play, which nobody knows before a season.`,
@@ -662,7 +662,7 @@
 
   const me = window.WF_CONFIG || {}, web = (u) => /^https?:\/\//.test(u || '');
   if (me.name || web(me.linkedin) || web(me.github)) {
-    $('author').innerHTML = [me.name && `Built by ${esc(me.name)} using ESPN analytics`, web(me.linkedin) && `<a href="${esc(me.linkedin)}">LinkedIn</a>`, web(me.github) && `<a href="${esc(me.github)}">Code on GitHub</a>`].filter(Boolean).join(' &middot; ');
+    $('author').innerHTML = [me.name && `Built by ${esc(me.name)} using current and all-time NBA statistics`, web(me.linkedin) && `<a href="${esc(me.linkedin)}">LinkedIn</a>`, web(me.github) && `<a href="${esc(me.github)}">Code on GitHub</a>`].filter(Boolean).join(' &middot; ');
     $('author').hidden = false;
   }
 
