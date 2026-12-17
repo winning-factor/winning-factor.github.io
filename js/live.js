@@ -56,10 +56,11 @@
     const [stats, standings, roster] = await Promise.all([getJson(STATS + year), getJson(STANDINGS + year), players(year).catch((e) => { console.info('Player stats not loaded:', e.message); return null; })]);
     const record = {};
     for (const conf of standings.children) for (const e of conf.standings.entries) {
-      const s = Object.fromEntries(e.stats.map((x) => [x.name, x.value]));
-      record[e.team.id] = { w: s.wins, l: s.losses, conf: conf.abbreviation };
+      const s = Object.fromEntries(e.stats.map((x) => [x.name, x.value])), shown = Object.fromEntries(e.stats.map((x) => [x.name, x.displayValue]));
+      record[e.team.id] = { w: s.wins, l: s.losses, conf: conf.abbreviation, lastTen: shown['Last Ten Games'] || null, home: shown.Home || null, road: shown.Road || null };
     }
-    const names = {};
+    const names = {}, form = {};
+    for (const [id, r] of Object.entries(record)) form[id] = { lastTen: r.lastTen, home: r.home, road: r.road };
     for (const c of stats.categories) if (c.names && c.names.length) names[c.name] = c.names;
     const teams = {}, rows = [];
     for (const t of stats.teams) {
@@ -75,7 +76,7 @@
       rows.push([year, Number(t.team.id), t.team.abbreviation, r.conf, r.w, r.l, side.Own['general.gamesPlayed'], ...box]);
     }
     if (rows.length !== 30) throw new Error('Expected 30 teams, got ' + rows.length);
-    return { taken: new Date().toISOString(), live: true, teams, fields: FIELDS, rows, players: roster };
+    return { taken: new Date().toISOString(), live: true, teams, fields: FIELDS, rows, players: roster, form };
   }
 
   // The season is named for the year it ends in, and tips off in October.
@@ -111,5 +112,21 @@
     });
   }
 
-  window.WF_LIVE = { current, games, injuries };
+  // Every finished regular-season game so far, as [home id, away id], for strength of schedule.
+  async function results() {
+    const now = new Date(), start = new Date(now.getFullYear() - (now.getMonth() >= 9 ? 0 : 1), 9, 1), months = [];
+    for (const d = new Date(start); d <= now; d.setMonth(d.getMonth() + 1)) months.push(`${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`);
+    const boards = await Promise.all(months.map((m) => getJson(`${SCORES}?dates=${m}&limit=500`, 15000)));
+    const seen = new Set(), out = [];
+    for (const b of boards) for (const ev of b.events) {
+      const c = ev.competitions[0];
+      if (ev.season.type !== 2 || c.status.type.state !== 'post' || seen.has(ev.id)) continue;
+      seen.add(ev.id);
+      const at = (w) => Number(c.competitors.find((x) => x.homeAway === w).team.id);
+      out.push([at('home'), at('away')]);
+    }
+    return out;
+  }
+
+  window.WF_LIVE = { current, games, injuries, results };
 })();

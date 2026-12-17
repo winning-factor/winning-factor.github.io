@@ -182,6 +182,37 @@
 
   const winProb = (m, gap, home) => logistic(m.homeEdge * home + m.slope * gap);
 
+  // Last-10 form, from a win-loss string such as "7-3", pulled toward .500 by five average games.
+  const form = (s) => { const m = /^(\d+)-(\d+)/.exec(s || ''); return m ? (Number(m[1]) + 2.5) / (Number(m[1]) + Number(m[2]) + 5) : null; };
+
+  // Does recent form add anything to a team's rating? Replays past games in order, using only what
+  // was known before each one: point margin so far (standing in for the rating) and the last 10 games.
+  // Returns how much to scale the rating's weight and the weight on the last-10 gap.
+  function formWeights(games, k) {
+    const st = {}, team = (s, id) => (st[s + '-' + id] = st[s + '-' + id] || { gp: 0, m: 0, res: [] }), rows = [];
+    for (const g of games) {
+      const h = team(g.season, g.home), a = team(g.season, g.away), ten = (t) => { const r = t.res.slice(-10); return (r.reduce((s, x) => s + x, 0) + 2.5) / (r.length + 5); };
+      rows.push({ y: g.homePts > g.awayPts ? 1 : 0, x: [g.neutral ? 0 : 1, h.m / (h.gp + k) - a.m / (a.gp + k), ten(h) - ten(a)] });
+      const d = g.homePts - g.awayPts;
+      for (const [t, v] of [[h, d], [a, -d]]) { t.gp++; t.m += v; t.res.push(v > 0 ? 1 : 0); }
+    }
+    const fitN = (n) => {
+      let b = Array(n).fill(0);
+      for (let it = 0; it < 30; it++) {
+        const gr = Array(n).fill(0), H = Array.from({ length: n }, () => Array(n).fill(0));
+        for (const r of rows) {
+          const x = r.x.slice(0, n), p = logistic(x.reduce((s, v, i) => s + v * b[i], 0));
+          x.forEach((xi, i) => { gr[i] += (r.y - p) * xi; x.forEach((xj, j) => { H[i][j] += p * (1 - p) * xi * xj; }); });
+        }
+        const step = solve(H, gr); b = b.map((v, i) => v + step[i]);
+        if (step.reduce((s, v) => s + Math.abs(v), 0) < 1e-9) break;
+      }
+      return b;
+    };
+    const base = fitN(2), plus = fitN(3);
+    return { scale: plus[1] / base[1], lastTen: plus[2] };
+  }
+
   function scoreLogit(m, rows) {
     const p = rows.map((r) => winProb(m, r.gap, r.home));
     return {
@@ -197,5 +228,5 @@
     };
   }
 
-  root.WF = { FACTORS, SIGN, GAMES, mean, sd, toObjects, fourFactors, prepare, solve, ols, fit, expectedPct, leaveOneSeasonOut, nextSeason, rate, comparables, shrinkage, steady, fitLogit, gameRows, winProb, scoreLogit };
+  root.WF = { FACTORS, SIGN, GAMES, mean, sd, toObjects, fourFactors, prepare, solve, ols, fit, expectedPct, leaveOneSeasonOut, nextSeason, rate, comparables, shrinkage, steady, fitLogit, gameRows, winProb, scoreLogit, form, formWeights, logistic };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -29,6 +29,7 @@
   const blend = WF.shrinkage(games.filter((g) => g.season < lastSeason), 20);
   const gameData = WF.gameRows(games, past, blend);
   const odds = WF.fitLogit(gameData.filter((_, i) => games[i].season < lastSeason));
+  const formW = WF.formWeights(games, blend); // recent form's small extra weight, learned from past games
   const testRows = gameData.filter((_, i) => games[i].season === lastSeason);
   const test = WF.scoreLogit(odds, testRows);
   const recordPicks = WF.mean(testRows.map((r) => ((r.recordGap === 0 ? r.home === 1 : r.recordGap > 0) === (r.y === 1) ? 1 : 0)));
@@ -451,7 +452,21 @@
   // ---- Matchups -------------------------------------------------------------
   // Winning Factor for the next game: the rest of the roster covers for anyone listed as out.
   const strength = (t) => { const roster = rosterOf(t.id); return $('useOut').checked ? WF_PLAYER.without(t.wf, roster, new Set(roster.filter(isOut).map((p) => p.id))) : t.wf; };
-  const chance = (h, a, neutral) => WF.winProb(odds, WF.steady(strength(h), h.gp, blend) - WF.steady(strength(a), a.gp, blend), neutral ? 0 : 1);
+  const formOf = (t) => (S.data && S.data.form && S.data.form[t.id]) || null;
+  function chance(h, a, neutral) {
+    const gap = WF.steady(strength(h), h.gp, blend) - WF.steady(strength(a), a.gp, blend), fh = formOf(h), fa = formOf(a);
+    const lh = fh && WF.form(fh.lastTen), la = fa && WF.form(fa.lastTen);
+    if (lh === null || la === null || !fh || !fa) return WF.winProb(odds, gap, neutral ? 0 : 1);
+    return WF.logistic(odds.homeEdge * (neutral ? 0 : 1) + odds.slope * formW.scale * gap + formW.lastTen * (lh - la));
+  }
+  // Strength of schedule: the average record of the teams each team has played so far.
+  function schedule(t) {
+    if (!S.results) return null;
+    const pct = new Map(S.teams.map((x) => [x.id, x.w / Math.max(1, x.w + x.l)])), opp = [];
+    for (const [hm, aw] of S.results) { if (hm === t.id) opp.push(aw); else if (aw === t.id) opp.push(hm); }
+    return opp.length ? opp.reduce((s, o) => s + (pct.get(o) || 0), 0) / opp.length : null;
+  }
+  const three = (x) => x.toFixed(3).replace(/^0/, '');
   function outList(t) {
     const list = rosterOf(t.id).filter(isOut).sort((a, b) => b.wf - a.wf), name = esc(nameOf(t.id).short), from = t.wf.toFixed(1), to = strength(t).toFixed(1);
     if (!list.length) return `<p><strong>${name}:</strong> nobody is listed as out.</p>`;
@@ -496,7 +511,9 @@
       // Green: the model gives this team a better chance than the sportsbook does. Red: a worse one.
       const book = g.odds, side = (t, pct, pts, fav, mkt, ml) => {
         const m = mkt === undefined ? null : Math.round(100 * mkt), d = m === null ? 0 : pct - m, tone = d > 0 ? 'above' : d < 0 ? 'below' : '';
-        return `<div class="team${fav ? ' fav' : ''}"><span>${esc(nameOf(t.id).name)}</span>${started ? `<b class="pts">${esc(String(pts))}</b>` : ''}${m !== null ? `<em class="mkt" title="${esc(book.book)} moneyline ${esc(ml)}">${m}%</em>` : ''}<strong class="${tone}">${pct}%${tone ? `<small>${d > 0 ? '&#9650; +' : '&#9660; '}${d}</small>` : ''}</strong></div>`;
+        const f = formOf(t), sos = schedule(t), isHome = t === h && !g.neutral;
+        const facts = [`${t.w}-${t.l}`, f && f.lastTen && `Last 10: ${f.lastTen}`, f && !g.neutral && (isHome ? f.home && `Home: ${f.home}` : f.road && `Road: ${f.road}`), sos !== null && `Opponents: ${three(sos)}`].filter(Boolean).join(' &middot; ');
+        return `<div class="team${fav ? ' fav' : ''}"><span>${esc(nameOf(t.id).name)}<small class="facts">${facts}</small></span>${started ? `<b class="pts">${esc(String(pts))}</b>` : ''}${m !== null ? `<em class="mkt" title="${esc(book.book)} moneyline ${esc(ml)}">${m}%</em>` : ''}<strong class="${tone}">${pct}%${tone ? `<small>${d > 0 ? '&#9650; +' : '&#9660; '}${d}</small>` : ''}</strong></div>`;
       };
       const outs = $('useOut').checked && S.injuries ? [a, h].map((t) => rosterOf(t.id).filter(isOut).sort((x, y) => y.wf - x.wf).slice(0, 2).map((x) => esc(x.name))).flat() : [];
       return `<article class="card"><p class="when">${started && !final ? '<i class="live"></i>' : ''}${esc(when)}${g.neutral ? ', neutral floor' : ''}</p>
@@ -546,7 +563,7 @@
       `The ${pct(test.accuracy, 0)} uses each team's full-season stats, so it knows more than you would before a game. Picking the team with the better record gets ${pct(recordPicks, 0)} of the same games.`,
       `The ${playerModel.miss.toFixed(1)}-win test was told how many minutes each player would go on to play, which nobody knows before a season.`,
       `A team's Winning Factor describes this season. It is ${Math.abs(gap) < 0.02 ? 'no better' : gap > 0 ? 'a little better' : 'a little worse'} than the team's record at telling you how next season will go.`,
-      'Matchup odds count players listed as out. They don\'t count day-to-day players, rest or travel.',
+      `Matchup odds count players listed as out and give a small extra edge to the team in better form over its last 10 games (worth ${(100 * (WF.logistic(formW.lastTen * (WF.form('7-3') - WF.form('3-7'))) - 0.5)).toFixed(0)} points of win chance for a 7-3 team against a 3-7 one). Overall record and strength of schedule are shown but not counted, because they didn't improve past predictions. Day-to-day players, rest and travel aren't counted.`,
     ].map((t) => `<li>${t}</li>`).join('');
     drawFit();
   }
@@ -628,7 +645,8 @@
   async function refresh() {
     if (checking || document.hidden || Date.now() - checked < EVERY - 1000) return;
     checking = true; checked = Date.now();
-    const [stats, slate, hurt] = await Promise.allSettled([WF_LIVE.current(), WF_LIVE.games(), WF_LIVE.injuries()]);
+    const [stats, slate, hurt, done] = await Promise.allSettled([WF_LIVE.current(), WF_LIVE.games(), WF_LIVE.injuries(), WF_LIVE.results()]);
+    if (done.status === 'fulfilled' && done.value.length) S.results = done.value;
     checking = false;
     if (slate.status === 'fulfilled' && JSON.stringify(slate.value) !== JSON.stringify(S.slate)) { S.slate = slate.value; drawSlate(); }
     const news = hurt.status === 'fulfilled' && JSON.stringify(hurt.value) !== JSON.stringify(S.injuries);
