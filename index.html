@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 
@@ -29,6 +29,7 @@
     <nav aria-label="Sections">
       <a class="brand" href="#top">Winning Factor</a>
       <div class="links scroll">
+        <a href="#today">Games today</a>
         <a href="#beat">Beat the model</a>
         <a href="#players">Players</a>
         <a href="#rankings">Teams</a>
@@ -56,6 +57,16 @@
 </header>
 
 <main>
+  <section class="band" id="today">
+    <div class="wrap">
+      <h2 id="slateTitle">Games today</h2>
+      <p class="intro">Each team's chance to win, worked out before tip-off from its Winning Factor, home court and who is listed as out. Scores fill in as games are played.</p>
+      <p class="note" id="oddsNote" hidden><span class="key above">Green &#9650;</span> means the model gives a team a better chance than the sportsbook's betting line does, and <span class="key below">red &#9660;</span> a worse one. The sportsbook column turns DraftKings' moneyline into a win chance, with the book's built-in margin taken out. This is for fun, not betting advice.</p>
+      <p class="note" id="slateSum" role="status"></p>
+      <div class="games" id="slate"></div>
+    </div>
+  </section>
+
   <section class="band tint" id="beat">
     <div class="wrap">
       <h2>Beat the model</h2>
@@ -188,7 +199,7 @@
     <div class="wrap">
       <h2>Matchup predictor</h2>
       <p class="intro">Pick two teams to see who is more likely to win. The better Winning Factor, playing at home and missing players all count.</p>
-      <div class="two">
+      <div class="solo">
         <div>
           <div class="controls">
             <label class="pick">Away team <select id="away"></select></label>
@@ -197,10 +208,6 @@
             <label class="check"><input type="checkbox" id="useOut" checked> Count injuries</label>
           </div>
           <div id="versus" aria-live="polite"></div>
-        </div>
-        <div>
-          <h3 id="slateTitle">Next games</h3>
-          <div id="slate"></div>
         </div>
       </div>
     </div>
@@ -253,14 +260,14 @@
 <div id="tip" role="tooltip" hidden></div>
 
 <!-- Raise v here and on the stylesheet whenever a file changes, so browsers don't mix old and new copies. -->
-<script src="config.js?v=4"></script>
-<script src="data/history.js?v=3"></script>
-<script src="data/games.js?v=3"></script>
-<script src="data/players.js?v=3"></script>
-<script src="data/snapshot.js?v=3"></script>
-<script src="js/model.js?v=3"></script>
-<script src="js/players.js?v=3"></script>
-<script src="js/live.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="config.js?v=5"></script>
+<script src="data/history.js?v=5"></script>
+<script src="data/games.js?v=5"></script>
+<script src="data/players.js?v=5"></script>
+<script src="data/snapshot.js?v=5"></script>
+<script src="js/model.js?v=5"></script>
+<script src="js/players.js?v=5"></script>
+<script src="js/live.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
