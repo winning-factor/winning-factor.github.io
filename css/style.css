@@ -265,3 +265,11 @@ footer a { color: #fff; }
 #tip div span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
 #tip[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Tabs: only the open page's sections show, and the big header only on Today */
+body[data-page] main > section { display: none; }
+body[data-page="home"] main > [data-page="home"], body[data-page="players"] main > [data-page="players"], body[data-page="teams"] main > [data-page="teams"],
+body[data-page="matchups"] main > [data-page="matchups"], body[data-page="beat"] main > [data-page="beat"], body[data-page="model"] main > [data-page="model"] { display: block; }
+body[data-page]:not([data-page="teams"]) .hero { display: none; }
+nav .links a { padding: 6px 2px; border-bottom: 3px solid transparent; }
+nav .links a[aria-current] { text-decoration: none; border-bottom-color: currentColor; font-weight: 700; }
