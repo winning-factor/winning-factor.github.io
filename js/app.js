@@ -176,7 +176,7 @@
     for (const g of svg.querySelectorAll('.dot')) {
       const t = teamBy(Number(g.dataset.id));
       tipOn(g, nameOf(t.id).name, () => [['Winning Factor', t.wf.toFixed(1)], ['Offense', signed(t.offenseTotal)], ['Defense', signed(t.defenseTotal)], ['Record', `${t.w}-${t.l}`]]);
-      const open = () => { hideTip(); select(t.id); $('team').scrollIntoView(); };
+      const open = () => { hideTip(); select(t.id); go('team'); };
       g.addEventListener('click', open);
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     }
@@ -220,7 +220,7 @@
     if (b.dataset.sort) {
       const c = COLS.find((x) => x[0] === b.dataset.sort);
       S.dir = S.sort === c[0] ? -S.dir : c[3]; S.sort = c[0]; drawTable();
-    } else { select(Number(b.dataset.id)); $('team').scrollIntoView(); }
+    } else { select(Number(b.dataset.id)); go('team'); }
   });
 
   // ---- Beat the model -------------------------------------------------------
@@ -317,7 +317,7 @@
     if (p) selectPlayer(p.id); else e.target.value = playerBy(S.pl).name;
   });
   function selectPlayer(id) { S.pl = id; S.pickedPlayer = true; drawPlayers(); drawPlayer(); }
-  function openPlayer(id) { selectPlayer(id); $('player').scrollIntoView(); }
+  function openPlayer(id) { selectPlayer(id); go('player'); }
 
   function drawPlayer() {
     const p = playerBy(S.pl);
@@ -512,7 +512,7 @@
     box.onclick = (e) => {
       const b = e.target.closest('button[data-i]'); if (!b) return;
       const g = list[b.dataset.i]; S.home = g.home; S.away = g.away; S.paired = true; $('neutral').checked = g.neutral; drawVersus();
-      $('matchups').scrollIntoView();
+      go('matchups');
     };
   }
 
@@ -580,6 +580,21 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
+  // ---- Pages ----------------------------------------------------------------
+  // Each tab shows only its own sections. The address keeps a #name, so tabs can be shared and the
+  // back button works. A link to a section (such as #team) opens its tab and scrolls to it.
+  function route() {
+    const id = location.hash.slice(1) || 'today', sec = document.getElementById(id), page = (sec && sec.dataset.page) || (shared ? 'beat' : 'home');
+    document.body.dataset.page = page;
+    for (const a of document.querySelectorAll('nav [data-tab]')) if (a.dataset.tab === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    const first = document.querySelector(`main [data-page="${page}"]`);
+    if (sec && sec !== first && sec.dataset.page === page) sec.scrollIntoView({ behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });
+    document.title = `${{ home: "Today's games", players: 'Players', teams: 'Teams', matchups: 'Matchups', beat: 'Beat the model', model: 'How it works' }[page]} | NBA Winning Factor`;
+    requestAnimationFrame(() => { drawCourt(); drawCareer(); drawTrend(); drawFit(); });
+  }
+  function go(id) { if (location.hash === '#' + id) route(); else location.hash = id; }
+  window.addEventListener('hashchange', route);
+
   // ---- Load -----------------------------------------------------------------
   function use(data) {
     S.data = data;
@@ -638,7 +653,8 @@
   segmented('side', [['net', 'Both'], ['offense', 'Offense'], ['defense', 'Defense']], 'side', drawTable);
   use({ ...WF_SNAPSHOT, live: false });
   drawModel();
-  if (shared) window.addEventListener('load', () => $('beat').scrollIntoView({ behavior: 'instant' }));
+  route();
+
   // While games are on (or about to start), check the scoreboard every 30 seconds. When a game
   // ends, fetch the stats right away, then again a few times, because ESPN's season totals can
   // lag the final score by a few minutes.
