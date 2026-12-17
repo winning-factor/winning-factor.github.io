@@ -81,6 +81,12 @@
     const mine = WF_PLAYER.rate(WF_PLAYER.grade(learned, { pts: 1, ast: 2 }), people, now, coef);
     for (const t of now) near(mine.filter((p) => p.team === t.id).reduce((s, p) => s + p.wf, 0), 82 * WF.expectedPct(coef, t), 1e-6);
   });
+  test('Recent form: learned weight is small and positive, and parses records', () => {
+    const w = WF.formWeights(WF.toObjects(WF_GAMES), 6);
+    if (!(w.lastTen > 0 && w.lastTen < 2)) throw new Error('last-10 weight ' + w.lastTen);
+    if (!(w.scale > 0.6 && w.scale <= 1.05)) throw new Error('rating scale ' + w.scale);
+    near(WF.form('7-3'), 9.5 / 15); if (WF.form('') !== null) throw new Error('empty record should give null');
+  });
   document.getElementById('sum').textContent = `${results.filter((r) => r[0]).length} of ${results.length} tests pass`;
   for (const [ok, name] of results) { const li = document.createElement('li'); li.textContent = (ok ? 'Pass: ' : 'Fail: ') + name; if (!ok) li.className = 'fail'; document.getElementById('out').append(li); }
 }

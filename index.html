@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NBA Winning Factor</title>
 <meta name="claude:search" content="An NBA analytics dashboard that ranks every player and all 30 teams by Winning Factor, the number of wins their play is worth over a season. People search for a player, see where the wins come from, open a team and its roster, and compare two teams with injuries counted. Also known as a player impact metric, team power rankings or win model.">
-<meta name="description" content="Every NBA player and team ranked by how many wins their play is worth. Live stats, injuries and matchup odds. Built by Cooper Charchut using ESPN analytics.">
+<meta name="description" content="Every NBA player and team ranked by how many wins their play is worth. Live stats, injuries and matchup odds. Built by Cooper Charchut using current and all-time NBA statistics.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NBA Winning Factor">
 <meta property="og:description" content="Every NBA player and team ranked by how many wins their play is worth, updated after every game.">
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 
@@ -44,8 +44,8 @@
       <div class="lead">
         <h1 id="headline">Which NBA teams play winning basketball?</h1>
         <p>Winning Factor turns box-score stats into wins. It shows how many games a team would win in a full season, and how many of those wins come from each player.</p>
-        <p class="by">Built by Cooper Charchut using ESPN analytics</p>
-        <p>ESPN's numbers show what happened, but not how much each stat helps a team win. This site's model learned that from 24 seasons of results, then used it to work out how many wins every player and team is worth.</p>
+        <p class="by">Built by Cooper Charchut using current and all-time NBA statistics</p>
+        <p>Box scores show what happened, but not how much each stat helps a team win. This site's model learned that from 24 seasons of results, then used it to work out how many wins every player and team is worth.</p>
         <dl id="facts"></dl>
       </div>
       <figure class="court">
@@ -61,7 +61,7 @@
   <section class="band" id="today" data-page="home">
     <div class="wrap">
       <h2 id="slateTitle">Games today</h2>
-      <p class="intro">Each team's chance to win tonight, from Winning Factor, a model built by Cooper Charchut using ESPN analytics. It counts home court and who is listed as out, and scores fill in live as games are played.</p>
+      <p class="intro">Each team's chance to win tonight, from Winning Factor, a model built by Cooper Charchut using current and all-time NBA statistics. It counts home court, who is listed as out and form over the last 10 games, and scores fill in live as games are played. Under each team: its record, last 10 games, home or road record, and "Opponents", the average record of the teams it has played so far (a higher number means a harder schedule).</p>
       <p class="note" id="oddsNote" hidden><span class="key above">Green &#9650;</span> means the model gives a team a better chance than the sportsbook's betting line does, and <span class="key below">red &#9660;</span> a worse one. The sportsbook column turns DraftKings' moneyline into a win chance, with the book's built-in margin taken out. This is for fun, not betting advice.</p>
       <p class="note" id="slateSum" role="status"></p>
       <div class="games" id="slate"></div>
@@ -253,22 +253,22 @@
 
 <footer class="band apron">
   <div class="wrap">
-    <p id="author">Built by Cooper Charchut using ESPN analytics</p>
-    <p>Stats, schedules and injuries come from ESPN's public feeds. The four team factors come from Dean Oliver's book <cite>Basketball on Paper</cite>. This is an independent project, not affiliated with the NBA or ESPN.</p>
+    <p id="author">Built by Cooper Charchut using current and all-time NBA statistics</p>
+    <p>Data from ESPN's public feeds. The four team factors come from Dean Oliver's book <cite>Basketball on Paper</cite>. This is an independent project, not affiliated with the NBA or ESPN.</p>
   </div>
 </footer>
 
 <div id="tip" role="tooltip" hidden></div>
 
 <!-- Raise v here and on the stylesheet whenever a file changes, so browsers don't mix old and new copies. -->
-<script src="config.js?v=6"></script>
-<script src="data/history.js?v=6"></script>
-<script src="data/games.js?v=6"></script>
-<script src="data/players.js?v=6"></script>
-<script src="data/snapshot.js?v=6"></script>
-<script src="js/model.js?v=6"></script>
-<script src="js/players.js?v=6"></script>
-<script src="js/live.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="config.js?v=8"></script>
+<script src="data/history.js?v=8"></script>
+<script src="data/games.js?v=8"></script>
+<script src="data/players.js?v=8"></script>
+<script src="data/snapshot.js?v=8"></script>
+<script src="js/model.js?v=8"></script>
+<script src="js/players.js?v=8"></script>
+<script src="js/live.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

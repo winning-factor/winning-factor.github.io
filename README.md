@@ -2,7 +2,7 @@
 
 **[See it live](https://winning-factor.github.io/)**
 
-Built by Cooper Charchut using ESPN analytics.
+Built by Cooper Charchut using current and all-time NBA statistics.
 
 A live dashboard that ranks every NBA player and team by how many wins their play is worth over a full season. Two models, fitted to 24 seasons of box scores, turn stats into wins and split each team's wins among its players.
 
