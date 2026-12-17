@@ -20,21 +20,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
 <header class="band apron">
   <div class="wrap">
     <nav aria-label="Sections">
-      <a class="brand" href="#top">Winning Factor</a>
+      <a class="brand" href="#today">Winning Factor</a>
+
       <div class="links scroll">
-        <a href="#today">Games today</a>
-        <a href="#beat">Beat the model</a>
-        <a href="#players">Players</a>
-        <a href="#rankings">Teams</a>
-        <a href="#matchups">Matchups</a>
-        <a href="#model">How it works</a>
+        <a href="#today" data-tab="home">Today's games</a>
+        <a href="#players" data-tab="players">Players</a>
+        <a href="#rankings" data-tab="teams">Teams</a>
+        <a href="#matchups" data-tab="matchups">Matchups</a>
+        <a href="#beat" data-tab="beat">Beat the model</a>
+        <a href="#model" data-tab="model">How it works</a>
         <a href="about.html">About</a>
       </div>
       <p id="status" role="status">Loading stats</p>
@@ -57,17 +58,17 @@
 </header>
 
 <main>
-  <section class="band" id="today">
+  <section class="band" id="today" data-page="home">
     <div class="wrap">
       <h2 id="slateTitle">Games today</h2>
-      <p class="intro">Each team's chance to win, worked out before tip-off from its Winning Factor, home court and who is listed as out. Scores fill in as games are played.</p>
+      <p class="intro">Each team's chance to win tonight, from Winning Factor, a model built by Cooper Charchut using ESPN analytics. It counts home court and who is listed as out, and scores fill in live as games are played.</p>
       <p class="note" id="oddsNote" hidden><span class="key above">Green &#9650;</span> means the model gives a team a better chance than the sportsbook's betting line does, and <span class="key below">red &#9660;</span> a worse one. The sportsbook column turns DraftKings' moneyline into a win chance, with the book's built-in margin taken out. This is for fun, not betting advice.</p>
       <p class="note" id="slateSum" role="status"></p>
       <div class="games" id="slate"></div>
     </div>
   </section>
 
-  <section class="band tint" id="beat">
+  <section class="band tint" id="beat" data-page="beat">
     <div class="wrap">
       <h2>Beat the model</h2>
       <p class="intro" id="beatIntro"></p>
@@ -96,7 +97,7 @@
     </div>
   </section>
 
-  <section class="band" id="players">
+  <section class="band" id="players" data-page="players">
     <div class="wrap">
       <h2>Player rankings</h2>
       <p class="intro">A player's Winning Factor is how many of the team's wins in a full season come from that player. Add up a roster and you get the team's number.</p>
@@ -118,7 +119,7 @@
     </div>
   </section>
 
-  <section class="band tint" id="player">
+  <section class="band tint" id="player" data-page="players">
     <div class="wrap">
       <div class="head">
         <h2 id="playerTitle">Player breakdown</h2>
@@ -143,7 +144,7 @@
     </div>
   </section>
 
-  <section class="band" id="rankings">
+  <section class="band" id="rankings" data-page="teams">
     <div class="wrap">
       <h2>Team rankings</h2>
       <p class="intro">A team's Winning Factor is how many games it would win out of 82 if it keeps playing this way. 41 is average. Select a column to sort, or a team to open it.</p>
@@ -156,7 +157,7 @@
     </div>
   </section>
 
-  <section class="band tint" id="team">
+  <section class="band tint" id="team" data-page="teams">
     <div class="wrap">
       <div class="head">
         <h2 id="teamTitle">Team breakdown</h2>
@@ -195,7 +196,7 @@
     </div>
   </section>
 
-  <section class="band" id="matchups">
+  <section class="band" id="matchups" data-page="matchups">
     <div class="wrap">
       <h2>Matchup predictor</h2>
       <p class="intro">Pick two teams to see who is more likely to win. The better Winning Factor, playing at home and missing players all count.</p>
@@ -213,7 +214,7 @@
     </div>
   </section>
 
-  <section class="band tint" id="model">
+  <section class="band tint" id="model" data-page="model">
     <div class="wrap">
       <h2>How it works</h2>
       <ol class="steps" id="steps"></ol>
@@ -260,14 +261,14 @@
 <div id="tip" role="tooltip" hidden></div>
 
 <!-- Raise v here and on the stylesheet whenever a file changes, so browsers don't mix old and new copies. -->
-<script src="config.js?v=5"></script>
-<script src="data/history.js?v=5"></script>
-<script src="data/games.js?v=5"></script>
-<script src="data/players.js?v=5"></script>
-<script src="data/snapshot.js?v=5"></script>
-<script src="js/model.js?v=5"></script>
-<script src="js/players.js?v=5"></script>
-<script src="js/live.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="data/history.js?v=6"></script>
+<script src="data/games.js?v=6"></script>
+<script src="data/players.js?v=6"></script>
+<script src="data/snapshot.js?v=6"></script>
+<script src="js/model.js?v=6"></script>
+<script src="js/players.js?v=6"></script>
+<script src="js/live.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
