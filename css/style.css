@@ -209,6 +209,31 @@ figure text { font: 500 14px Barlow, system-ui, sans-serif; fill: var(--soft); f
 @media (max-width: 480px) { .gap .row { grid-template-columns: 5.8em minmax(0, 1fr) minmax(0, 7.4em); } }
 .gap .row b { font-weight: 500; }
 .gap .bar.up { --pole: var(--s1); } .gap .bar.down { --pole: var(--s2); }
+/* Games today */
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 20px; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.card .when { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--soft); margin-bottom: 4px; }
+.live { width: 9px; height: 9px; border-radius: 50%; background: #d4382c; }
+.card .team { display: flex; align-items: baseline; gap: 12px; }
+.card .team span { flex: 1; font-weight: 500; }
+.card .team strong { font: 700 28px/1.15 var(--head); min-width: 2.6em; text-align: right; color: var(--soft); }
+.card .team.fav strong, .card .team.fav span { color: var(--ink); font-weight: 700; }
+.card .pts { font-variant-numeric: tabular-nums; }
+.card .heads { display: flex; gap: 12px; font-size: 13px; color: var(--soft); margin-bottom: -4px; }
+.card .heads span { flex: 1; } .card .heads em, .card .mkt { font-style: normal; min-width: 4.2em; text-align: right; }
+.card .heads strong { min-width: 3.9em; text-align: right; font-weight: 500; }
+.card .mkt { font: 600 20px/1.15 var(--head); color: var(--soft); }
+.card .team strong { min-width: 2.6em; }
+.card .team strong small { display: block; font: 600 13px/1.1 Barlow, system-ui, sans-serif; }
+.above, .card .team strong.above { color: var(--up, light-dark(#1d7a3e, #4cc27a)); }
+.below, .card .team strong.below { color: var(--down, light-dark(#c0362c, #ff6b5e)); }
+.note .key, .key { display: inline; font-weight: 700; }
+.card .split { margin: 6px 0 4px; height: 10px; }
+.card .note { margin-top: 2px; }
+.verdict { font-size: 15px; font-weight: 600; } .verdict.hit::before { content: '\2713  '; } .verdict.miss::before { content: '\2717  '; }
+.card button { margin-top: auto; align-self: flex-start; }
+.card > .note + button { margin-top: 8px; }
+.solo { max-width: 760px; margin-top: 34px; }
 .game { display: block; width: 100%; height: auto; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 14px 0; font-weight: 400; }
 .game:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 .game strong { font: 700 22px/1.2 var(--head); display: block; }
